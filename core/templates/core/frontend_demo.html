@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CommuSafe - Primera Entrega</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --cs-ink: #0f172a;
+            --cs-muted: #475569;
+            --cs-primary: #0ea5e9;
+            --cs-primary-strong: #0369a1;
+            --cs-accent: #16a34a;
+        }
+
+        body {
+            font-family: "Outfit", sans-serif;
+            color: var(--cs-ink);
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 5% 10%, rgba(14, 165, 233, 0.2), transparent 35%),
+                radial-gradient(circle at 100% 0%, rgba(22, 163, 74, 0.16), transparent 30%),
+                linear-gradient(135deg, #f8fafc, #dcfce7);
+        }
+
+        .cs-wrap {
+            max-width: 1160px;
+        }
+
+        .cs-panel {
+            border-radius: 1rem;
+            background: #fff;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.09);
+        }
+
+        .cs-badge {
+            background: linear-gradient(90deg, var(--cs-primary), var(--cs-accent));
+            color: #fff;
+        }
+
+        .cs-note {
+            color: var(--cs-muted);
+        }
+
+        .cs-output {
+            min-height: 310px;
+            max-height: 420px;
+            overflow: auto;
+            border-radius: 0.8rem;
+            background: #020617;
+            color: #dbeafe;
+            font-family: Consolas, Menlo, Monaco, monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <main class="container py-4 py-lg-5 cs-wrap">
+        <section class="cs-panel p-4 p-lg-5 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h1 class="h3 mb-0">CommuSafe - Validacion Primera Entrega</h1>
+                <span class="badge rounded-pill cs-badge">Bootstrap 5 + Django REST + JWT</span>
+            </div>
+            <p class="mb-2 cs-note">
+                Registro de usuario con nombre completo, correo, rol y contrasena.
+                Inicio de sesion por correo y contrasena.
+            </p>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-6">
+                <section class="cs-panel p-4 h-100">
+                    <h2 class="h5 mb-3">Registro</h2>
+                    <form id="registerForm" class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label" for="regFullName">Nombre completo</label>
+                            <input id="regFullName" class="form-control" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label" for="regEmail">Correo</label>
+                            <input id="regEmail" type="email" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="regRole">Rol</label>
+                            <select id="regRole" class="form-select" required>
+                                <option value="residente">Residente</option>
+                                <option value="administrador">Administrador</option>
+                                <option value="vigilancia">Vigilancia</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label" for="regPassword">Contrasena</label>
+                            <input id="regPassword" type="password" minlength="8" class="form-control" required>
+                        </div>
+                        <div class="col-12 d-grid">
+                            <button type="submit" class="btn btn-primary">Registrar usuario</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <section class="cs-panel p-4 h-100">
+                    <h2 class="h5 mb-3">Inicio de sesion</h2>
+                    <form id="loginForm" class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label class="form-label" for="loginEmail">Correo</label>
+                            <input id="loginEmail" type="email" class="form-control" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label" for="loginPassword">Contrasena</label>
+                            <input id="loginPassword" type="password" class="form-control" required>
+                        </div>
+                        <div class="col-12 d-grid">
+                            <button type="submit" class="btn btn-success">Iniciar sesion</button>
+                        </div>
+                    </form>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button id="btnProfile" class="btn btn-outline-primary btn-sm">GET profile</button>
+                        <button id="btnAdmin" class="btn btn-outline-dark btn-sm">GET admin-only</button>
+                        <button id="btnIncidents" class="btn btn-outline-secondary btn-sm">GET incidents status</button>
+                        <button id="btnRefresh" class="btn btn-outline-info btn-sm">POST refresh</button>
+                        <button id="btnLogout" class="btn btn-outline-danger btn-sm">Cerrar sesion</button>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <span id="accessState" class="badge text-bg-secondary">Access: no</span>
+                        <span id="refreshState" class="badge text-bg-secondary">Refresh: no</span>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-12">
+                <section class="cs-panel p-4">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h5 mb-0">Salida de pruebas</h2>
+                        <button id="btnClearOutput" class="btn btn-outline-light btn-sm border">Limpiar</button>
+                    </div>
+                    <pre id="output" class="cs-output mb-0">Listo para iniciar validaciones.</pre>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API = {
+            register: "/api/register/",
+            login: "/api/login/",
+            refresh: "/api/token/refresh/",
+            profile: "/api/profile/",
+            adminOnly: "/api/admin-only-test/",
+            incidentsStatus: "/api/incidents/status/",
+            status: "/api/status/"
+        };
+
+        const TOKEN = {
+            access: "commusafe_access",
+            refresh: "commusafe_refresh"
+        };
+
+        const output = document.getElementById("output");
+        const accessState = document.getElementById("accessState");
+        const refreshState = document.getElementById("refreshState");
+
+        function getAccess() {
+            return localStorage.getItem(TOKEN.access);
+        }
+
+        function getRefresh() {
+            return localStorage.getItem(TOKEN.refresh);
+        }
+
+        function updateTokenBadges() {
+            const hasAccess = Boolean(getAccess());
+            const hasRefresh = Boolean(getRefresh());
+            accessState.textContent = hasAccess ? "Access: ok" : "Access: no";
+            refreshState.textContent = hasRefresh ? "Refresh: ok" : "Refresh: no";
+            accessState.className = hasAccess ? "badge text-bg-success" : "badge text-bg-secondary";
+            refreshState.className = hasRefresh ? "badge text-bg-success" : "badge text-bg-secondary";
+        }
+
+        function setTokens(access, refresh) {
+            if (access) localStorage.setItem(TOKEN.access, access);
+            if (refresh) localStorage.setItem(TOKEN.refresh, refresh);
+            updateTokenBadges();
+        }
+
+        function clearTokens() {
+            localStorage.removeItem(TOKEN.access);
+            localStorage.removeItem(TOKEN.refresh);
+            updateTokenBadges();
+        }
+
+        function printResult(title, data, statusCode = null) {
+            const stamp = new Date().toLocaleTimeString();
+            const header = statusCode ? `[${stamp}] ${title} (HTTP ${statusCode})` : `[${stamp}] ${title}`;
+            const body = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+            output.textContent = `${header}\n${body}`;
+        }
+
+        async function request(method, url, payload = null, useAuth = false) {
+            const headers = { "Content-Type": "application/json" };
+            if (useAuth && getAccess()) {
+                headers.Authorization = `Bearer ${getAccess()}`;
+            }
+
+            const options = { method, headers };
+            if (payload) options.body = JSON.stringify(payload);
+
+            const response = await fetch(url, options);
+            let data;
+            try {
+                data = await response.json();
+            } catch (error) {
+                data = await response.text();
+            }
+            return { response, data };
+        }
+
+        document.getElementById("registerForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const payload = {
+                nombre_completo: document.getElementById("regFullName").value.trim(),
+                email: document.getElementById("regEmail").value.trim(),
+                rol: document.getElementById("regRole").value,
+                password: document.getElementById("regPassword").value
+            };
+
+            const { response, data } = await request("POST", API.register, payload);
+            printResult("Registro", data, response.status);
+        });
+
+        document.getElementById("loginForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const payload = {
+                email: document.getElementById("loginEmail").value.trim(),
+                password: document.getElementById("loginPassword").value
+            };
+
+            const { response, data } = await request("POST", API.login, payload);
+            if (response.ok) {
+                setTokens(data.access, data.refresh);
+            }
+            printResult("Login", data, response.status);
+        });
+
+        document.getElementById("btnProfile").addEventListener("click", async () => {
+            const { response, data } = await request("GET", API.profile, null, true);
+            printResult("Profile", data, response.status);
+        });
+
+        document.getElementById("btnAdmin").addEventListener("click", async () => {
+            const { response, data } = await request("GET", API.adminOnly, null, true);
+            printResult("Admin only", data, response.status);
+        });
+
+        document.getElementById("btnIncidents").addEventListener("click", async () => {
+            const { response, data } = await request("GET", API.incidentsStatus, null, true);
+            printResult("Incidents status", data, response.status);
+        });
+
+        document.getElementById("btnRefresh").addEventListener("click", async () => {
+            const refreshToken = getRefresh();
+            if (!refreshToken) {
+                printResult("Refresh token", { detail: "No hay refresh token guardado." }, 400);
+                return;
+            }
+
+            const { response, data } = await request("POST", API.refresh, { refresh: refreshToken });
+            if (response.ok && data.access) {
+                setTokens(data.access, refreshToken);
+            }
+            printResult("Refresh token", data, response.status);
+        });
+
+        document.getElementById("btnLogout").addEventListener("click", () => {
+            clearTokens();
+            printResult("Sesion", { message: "Tokens eliminados en navegador." }, 200);
+        });
+
+        document.getElementById("btnClearOutput").addEventListener("click", () => {
+            output.textContent = "Salida limpiada.";
+        });
+
+        request("GET", API.status).then(({ response, data }) => {
+            printResult("API status", data, response.status);
+        });
+        updateTokenBadges();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
